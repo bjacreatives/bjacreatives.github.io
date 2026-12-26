@@ -695,7 +695,7 @@ $('tz').addEventListener('change',zone);zone();setInterval(zone,30000);
 $('copy').addEventListener('click',async e=>{const b=e.currentTarget;try{await navigator.clipboard.writeText('bryanjayamero@gmail.com');b.textContent='Email copied'}catch{getSelection().selectAllChildren($('mail'));b.textContent='Email selected'}setTimeout(()=>b.textContent='Copy email',2000)});
 // Reviews live in Firestore. New ones start hidden until Bryan approves them at /approve/.
 // The key only names the project; the rules in Firestore decide who can read or change what.
-const db={project:'bja-creatives',key:'AIzaSyAWTTf9jPrYylXvn4jZHPFbISTEGSPoNx0',notify:''},reviews=[];
+const db={project:'bja-creatives',key:'AIzaSyAWTTf9jPrYylXvn4jZHPFbISTEGSPoNx0',notify:'185dc549-601d-46c0-a01d-7f36bd1a8abd'},reviews=[];
 const docs=`https://firestore.googleapis.com/v1/projects/${db.project}/databases/(default)/documents`;
 {const L=5,shield=on=>{const s=document.createElementNS('http://www.w3.org/2000/svg','svg'),u=document.createElementNS('http://www.w3.org/2000/svg','use');s.setAttribute('aria-hidden','true');if(on)s.classList.add('on');u.setAttribute('href','#shield');s.append(u);return s};
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x)e.textContent=x;return e};
