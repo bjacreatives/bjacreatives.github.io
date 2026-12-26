@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Approve reviews</title>
+<link rel="icon" type="image/svg+xml" href="../favicon.svg"><meta name="theme-color" content="#160a04">
+<style>
+@font-face{font-family:Anton;src:url(../fonts/anton.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Instrument Sans";src:url(../fonts/instrument-sans.woff2) format("woff2");font-weight:400 700;font-display:swap}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:#f4ece6;color:#160a04;font:17px/1.5 "Instrument Sans",sans-serif}
+main{max-width:860px;margin:auto;padding:clamp(28px,6vw,72px) clamp(18px,4vw,40px) 96px}
+h1{margin:0 0 10px;font:400 clamp(44px,9vw,84px)/1 Anton,Impact,sans-serif;text-transform:uppercase}
+p{margin:0 0 20px;max-width:56ch}
+button{min-height:48px;padding:0 20px;border:1px solid #160a04;border-radius:4px;background:none;color:#160a04;font:600 16px "Instrument Sans",sans-serif;cursor:pointer}
+button.go{background:#160a04;color:#fff3ea}button:hover{background:#ff6a13;border-color:#ff6a13;color:#1a0800}button[disabled]{opacity:.55;pointer-events:none}
+:focus-visible{outline:3px solid #160a04;outline-offset:3px}
+.top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:28px}.top span{margin-right:auto;overflow-wrap:anywhere}
+h2{margin:36px 0 14px;font-size:21px}
+article{padding:22px;margin-bottom:14px;border-radius:14px;background:#fffaf6}
+article b{font-size:18px}article .q{margin:8px 0 16px;font-size:19px;overflow-wrap:anywhere;white-space:pre-wrap}article .m{color:#5c4b41;font-size:15px;overflow-wrap:anywhere}
+.a{display:flex;flex-wrap:wrap;gap:10px}#msg:empty{display:none}#msg{font-weight:600}
+</style></head><body><main>
+<h1>Approve reviews</h1><p id="intro">Sign in with your Google account to see new reviews.</p><p id="msg" role="status"></p>
+<button class="go" id="in">Sign in with Google</button>
+<div id="app" hidden><div class="top"><span id="who"></span><button id="re">Check for new</button><button id="out">Sign out</button></div>
+<h2 id="nh"></h2><div id="new"></div><h2 id="lh"></h2><div id="on"></div></div>
+</main><script type="module">
+import {start,signIn,leave,token} from './auth.js';
+const project='bja-creatives',key='AIzaSyAWTTf9jPrYylXvn4jZHPFbISTEGSPoNx0',$=i=>document.getElementById(i),docs=`https://firestore.googleapis.com/v1/projects/${project}/databases/(default)/documents`;
+const say=t=>$('msg').textContent=t;
+const call=async(url,o={})=>{const r=await fetch(url,{...o,headers:{'Content-Type':'application/json',Authorization:'Bearer '+await token()}});if(!r.ok)throw r.status;return r.json()};
+const el=(t,c,x)=>{const e=document.createElement(t);e.className=c;e.textContent=x;return e};
+const btn=(t,c,f)=>{const b=el('button',c,t);b.onclick=async()=>{b.disabled=true;try{await f(b)}catch{say('That did not save. Check your connection and try again.')}b.disabled=false};return b};
+const set=(d,v)=>call(`https://firestore.googleapis.com/v1/${d.name}?updateMask.fieldPaths=approved`,{method:'PATCH',body:JSON.stringify({fields:{approved:{booleanValue:v}}})});
+const card=d=>{const f=d.fields,on=f.approved.booleanValue,c=el('article','',''),a=el('div','a',''),name=f.name.stringValue;
+  c.append(el('b','',`${f.stars.integerValue} out of 5`),el('div','q',f.text.stringValue),el('p','m',`${name}${f.role.stringValue?', '+f.role.stringValue:''}. Sent ${new Date(d.createTime).toLocaleString()}`));
+  a.append(on?btn('Hide from site','',async()=>{await set(d,false);say(`Hidden: the review from ${name}.`);await load()}):btn('Approve','go',async()=>{await set(d,true);say(`On the site now: the review from ${name}.`);await load()}),
+    btn('Delete','',async b=>{if(b.textContent==='Delete'){b.textContent='Delete for good?';setTimeout(()=>b.textContent='Delete',4000);return}await call(`https://firestore.googleapis.com/v1/${d.name}`,{method:'DELETE'});say(`Deleted: the review from ${name}.`);await load()}));
+  c.append(a);return c};
+async function load(){const all=[];let t='';
+  do{const r=await call(`${docs}/reviews?pageSize=300${t&&'&pageToken='+encodeURIComponent(t)}`);all.push(...(r.documents||[]));t=r.nextPageToken||''}while(t);
+  all.sort((a,b)=>b.createTime.localeCompare(a.createTime));const on=all.filter(d=>d.fields.approved.booleanValue),nw=all.filter(d=>!d.fields.approved.booleanValue);
+  $('nh').textContent=nw.length?`Waiting for you: ${nw.length}`:'No reviews are waiting';$('lh').textContent=on.length?`On the site: ${on.length}`:'No reviews are on the site yet';
+  $('new').replaceChildren(...nw.map(card));$('on').replaceChildren(...on.map(card))}
+$('in').onclick=async()=>{say('');try{await signIn()}catch(e){say(e.code==='auth/popup-closed-by-user'||e.code==='auth/cancelled-popup-request'?'':`Sign-in did not work (${e.code||'unknown error'}). Allow pop-ups for this page and try again.`)}};
+$('out').onclick=()=>{say('');leave()};$('re').onclick=async()=>{say('');try{await load();say('Up to date.')}catch{say('Could not load reviews. Check your connection and try again.')}};
+start({apiKey:key,authDomain:project+'.firebaseapp.com',projectId:project},async u=>{$('in').hidden=!!u;$('intro').hidden=!!u;$('app').hidden=true;if(!u)return;$('who').textContent=u.email;
+  try{await load();$('app').hidden=false}catch(s){say(s===403?`${u.email} can't approve reviews. Sign in with the owner's account.`:'Could not load reviews. Reload the page to try again.');if(s===403)leave()}});
+</script></body></html>
