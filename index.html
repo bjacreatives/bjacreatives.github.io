@@ -278,8 +278,8 @@ h1{font:400 clamp(44px,min(6.7vw,12.6svh),124px)/1.04 Anton,Impact,sans-serif;te
 
 <style>
 #about{border-block:1px solid var(--line)}
-#about .wrap{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}
-#about .wrap>div{padding-block:clamp(36px,4.5vw,60px)}
+#about .wrap:not(.meet){display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}
+#about .wrap:not(.meet)>div{padding-block:clamp(36px,4.5vw,60px)}
 .xp{padding-right:clamp(20px,4vw,56px);border-right:1px solid var(--line)}.how{padding-left:clamp(20px,4vw,56px)}
 .xh{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}.xp li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 16px;padding:16px 0;border-bottom:1px solid var(--line)}
 .xp li:last-child{border:0}.xp h3{font-size:17px;line-height:1.3}.xp time{color:var(--sun)}.xp li p{color:var(--soft);grid-column:1/-1}
@@ -288,9 +288,14 @@ h1{font:400 clamp(44px,min(6.7vw,12.6svh),124px)/1.04 Anton,Impact,sans-serif;te
 .how li svg{position:absolute;left:0;top:0;width:48px;height:48px;padding:12px;border:1px solid var(--sun);border-radius:50%;background:var(--bg);z-index:1;fill:none;stroke:var(--ink);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .how li:not(:last-child)::before{content:"";position:absolute;left:24px;top:48px;bottom:0;width:1px;background:var(--sun)}
 .how h3{color:var(--sun);font-size:17px}.how li p{color:var(--soft)}
-@media(max-width:660px){#about .wrap{grid-template-columns:minmax(0,1fr)}.xp{padding-right:0;border-right:0;border-bottom:1px solid var(--line)}.how{padding-left:0}}
+@media(max-width:660px){#about .wrap:not(.meet){grid-template-columns:minmax(0,1fr)}.xp{padding-right:0;border-right:0;border-bottom:1px solid var(--line)}.how{padding-left:0}}
+.meet{padding-block:clamp(40px,5vw,72px) clamp(8px,1.5vw,20px)}
+.meet h2{font:400 clamp(44px,6.4vw,104px)/1.04 Anton,Impact,sans-serif;text-transform:uppercase;letter-spacing:0}.meet p{margin-top:8px;font-size:17px}
+.meet video{display:block;width:100%;height:auto;aspect-ratio:16/9;margin-top:clamp(20px,2.4vw,32px);border:1px solid var(--sun);border-radius:12px;background:#0c0705}
 </style>
-<section id="about"><div class="wrap">
+<section id="about"><div class="wrap meet"><h2>About me</h2><p>Who I am, what I make and how I work, in 72 seconds.</p>
+  <video id="meetv" controls playsinline preload="none" poster="video/about-bryan.webp" aria-label="Video: about Bryan Jay Amero"><source src="video/about-bryan.mp4" type="video/mp4"><track kind="captions" src="video/about-bryan.vtt" srclang="en" label="English"></video></div>
+<div class="wrap">
   <div class="xp"><div class="xh"><h2>Experience</h2><a class="btn line" data-cv href="Bryan-Jay-Amero-Resume.pdf" download>Download resume</a></div><ol>
     <li><h3>Senior Video Editor and Graphic Designer</h3><time>2025–2026</time><p>IO – It's Olivia. Videos for social and ads from rough cut to export, plus thumbnails and brand graphics.</p></li>
     <li><h3>WordPress and Graphic Designer</h3><time>2023–2024</time><p>Simply Be Found. Websites and landing pages, planned through wireframes, prototypes and mockups.</p></li>
